@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>VoiceAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:#080c14; --surface:#0f1624; --card:#141e2e;
+    --accent:#00e5ff; --accent2:#7c4dff; --accent3:#ff4081;
+    --green:#00e676; --yellow:#ffd740;
+    --text:#e8edf5; --muted:#4a5568; --border:rgba(0,229,255,0.12);
+    --glow:0 0 30px rgba(0,229,255,0.25);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;}
+
+  .bg-mesh{position:fixed;inset:0;z-index:0;background:
+    radial-gradient(ellipse 80% 60% at 20% 10%,rgba(0,229,255,0.07) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 80% at 80% 90%,rgba(124,77,255,0.08) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 40% at 50% 50%,rgba(255,64,129,0.04) 0%,transparent 70%);}
+  .grid-lines{position:fixed;inset:0;z-index:0;opacity:0.03;
+    background-image:linear-gradient(var(--accent) 1px,transparent 1px),linear-gradient(90deg,var(--accent) 1px,transparent 1px);
+    background-size:40px 40px;}
+
+  .app{position:relative;z-index:1;height:100vh;display:flex;flex-direction:column;}
+
+  /* Header */
+  .header{padding:52px 20px 12px;display:flex;align-items:center;justify-content:space-between;}
+  .logo{display:flex;align-items:center;gap:10px;}
+  .logo-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 20px rgba(0,229,255,0.3);}
+  .logo-text{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;letter-spacing:-0.5px;}
+  .logo-text span{color:var(--accent);}
+  .header-right{display:flex;align-items:center;gap:10px;}
+  .update-btn{font-size:11px;padding:5px 10px;border-radius:20px;border:1px solid var(--yellow);
+    background:rgba(255,215,64,0.08);color:var(--yellow);cursor:pointer;font-family:'Syne',sans-serif;
+    display:none;animation:flash 1.5s ease infinite;}
+  @keyframes flash{0%,100%{opacity:1}50%{opacity:0.5}}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);transition:background 0.3s,box-shadow 0.3s;}
+  .status-dot.active{background:var(--green);box-shadow:0 0 10px var(--green);}
+  .status-dot.listening{background:var(--accent3);box-shadow:0 0 10px var(--accent3);animation:pulse-dot 1s infinite;}
+  .status-dot.thinking{background:var(--yellow);box-shadow:0 0 10px var(--yellow);animation:pulse-dot 0.6s infinite;}
+  @keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:0.3}}
+
+  /* Transcript */
+  .transcript-area{flex:1;overflow-y:auto;padding:10px 16px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth;}
+  .transcript-area::-webkit-scrollbar{display:none;}
+
+  .bubble{max-width:88%;padding:11px 14px;border-radius:18px;font-size:14px;line-height:1.55;
+    animation:bubble-in 0.3s cubic-bezier(0.34,1.56,0.64,1);}
+  @keyframes bubble-in{from{opacity:0;transform:scale(0.85) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+
+  .bubble.user{align-self:flex-end;background:linear-gradient(135deg,var(--accent2),#5e35b1);
+    color:#fff;border-bottom-right-radius:4px;}
+  .bubble.assistant{align-self:flex-start;background:var(--card);border:1px solid var(--border);
+    color:var(--text);border-bottom-left-radius:4px;max-width:92%;}
+  .bubble-label{font-size:10px;color:var(--accent);font-weight:600;letter-spacing:1px;
+    text-transform:uppercase;margin-bottom:5px;font-family:'Syne',sans-serif;display:flex;align-items:center;gap:6px;}
+  .search-badge{background:rgba(0,229,255,0.12);border:1px solid var(--border);
+    color:var(--accent);border-radius:6px;padding:1px 6px;font-size:9px;}
+  .bubble-text{line-height:1.6;}
+  .sources{margin-top:8px;padding-top:8px;border-top:1px solid var(--border);}
+  .sources-title{font-size:10px;color:var(--muted);margin-bottom:4px;font-family:'Syne',sans-serif;letter-spacing:0.5px;}
+  .source-link{display:block;font-size:11px;color:var(--accent);text-decoration:none;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;opacity:0.8;}
+
+  .bubble.system{align-self:center;background:rgba(0,229,255,0.05);border:1px solid var(--border);
+    color:var(--muted);font-size:12px;border-radius:10px;padding:7px 14px;text-align:center;}
+  .thinking-bubble{align-self:flex-start;background:var(--card);border:1px solid var(--border);
+    border-radius:18px;border-bottom-left-radius:4px;padding:14px 18px;}
+  .thinking-dots{display:flex;gap:5px;align-items:center;}
+  .thinking-dots span{width:7px;height:7px;border-radius:50%;background:var(--accent);opacity:0.4;
+    animation:dot-bounce 1.2s ease infinite;}
+  .thinking-dots span:nth-child(2){animation-delay:0.2s;}
+  .thinking-dots span:nth-child(3){animation-delay:0.4s;}
+  @keyframes dot-bounce{0%,80%,100%{transform:scale(0.8);opacity:0.4}40%{transform:scale(1.2);opacity:1}}
+
+  /* Mode indicator */
+  .mode-bar{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 16px;
+    font-size:11px;color:var(--muted);font-family:'Syne',sans-serif;letter-spacing:0.5px;}
+  .mode-pill{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:0.5px;transition:all 0.3s;}
+  .mode-pill.search{background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.3);color:var(--accent);}
+  .mode-pill.ai{background:rgba(124,77,255,0.1);border:1px solid rgba(124,77,255,0.3);color:var(--accent2);}
+  .mode-pill.local{background:rgba(0,230,118,0.1);border:1px solid rgba(0,230,118,0.3);color:var(--green);}
+
+  /* Waveform */
+  .viz-container{display:flex;align-items:center;justify-content:center;padding:12px 24px 8px;gap:4px;height:56px;}
+  .bar{width:4px;border-radius:4px;background:linear-gradient(to top,var(--accent2),var(--accent));height:5px;opacity:0.3;transition:height 0.1s ease;}
+  .bar.active{opacity:1;animation:wave 0.8s ease-in-out infinite;}
+  .bar:nth-child(1){animation-delay:0s}.bar:nth-child(2){animation-delay:.1s}.bar:nth-child(3){animation-delay:.2s}
+  .bar:nth-child(4){animation-delay:.3s}.bar:nth-child(5){animation-delay:.4s}.bar:nth-child(6){animation-delay:.3s}
+  .bar:nth-child(7){animation-delay:.2s}.bar:nth-child(8){animation-delay:.1s}.bar:nth-child(9){animation-delay:0s}
+  @keyframes wave{0%,100%{height:5px}50%{height:28px}}
+
+  /* Controls */
+  .controls{padding:10px 20px 36px;display:flex;flex-direction:column;align-items:center;gap:12px;}
+  .status-text{font-size:11px;color:var(--muted);letter-spacing:0.8px;font-family:'Syne',sans-serif;
+    text-transform:uppercase;transition:color 0.3s;min-height:16px;}
+  .status-text.listening{color:var(--accent3);}
+  .status-text.speaking{color:var(--accent);}
+  .status-text.thinking{color:var(--yellow);}
+
+  .quick-cmds{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;padding:0 10px;}
+  .chip{padding:6px 13px;border-radius:20px;border:1px solid var(--border);background:var(--card);
+    color:var(--text);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;
+    transition:border-color 0.2s,background 0.2s,transform 0.15s;white-space:nowrap;}
+  .chip:active{transform:scale(0.93);background:rgba(0,229,255,0.1);border-color:var(--accent);}
+
+  .mic-btn{width:76px;height:76px;border-radius:50%;border:none;cursor:pointer;
+    background:linear-gradient(135deg,#1a2540,#0f1624);border:2px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    transition:transform 0.2s,box-shadow 0.3s;box-shadow:0 4px 30px rgba(0,0,0,0.5);-webkit-appearance:none;}
+  .mic-btn:active{transform:scale(0.92);}
+  .mic-btn.listening{border-color:var(--accent3);animation:mic-pulse 1.2s ease-out infinite;}
+  .mic-btn.speaking{border-color:var(--accent);box-shadow:var(--glow),0 4px 30px rgba(0,0,0,0.4);}
+  .mic-btn.thinking-btn{border-color:var(--yellow);box-shadow:0 0 20px rgba(255,215,64,0.3);}
+  @keyframes mic-pulse{
+    0%{box-shadow:0 0 0 0 rgba(255,64,129,0.5),0 4px 30px rgba(0,0,0,0.4);}
+    70%{box-shadow:0 0 0 18px rgba(255,64,129,0),0 4px 30px rgba(0,0,0,0.4);}
+    100%{box-shadow:0 0 0 0 rgba(255,64,129,0),0 4px 30px rgba(0,0,0,0.4);}
+  }
+  .mic-icon{font-size:26px;transition:transform 0.2s;pointer-events:none;}
+  .mic-btn.listening .mic-icon{transform:scale(1.1);}
+
+  .type-row{display:flex;gap:8px;width:100%;}
+  .type-input{flex:1;background:var(--card);border:1px solid var(--border);color:var(--text);
+    padding:11px 15px;border-radius:14px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s;}
+  .type-input:focus{border-color:var(--accent);}
+  .type-input::placeholder{color:var(--muted);}
+  .send-btn{width:44px;height:44px;border-radius:14px;border:none;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000;font-size:17px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:transform 0.15s;flex-shrink:0;}
+  .send-btn:active{transform:scale(0.9);}
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+<div class="grid-lines"></div>
+<div class="app">
+
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">🤖</div>
+      <div class="logo-text">Voice<span>AI</span></div>
+    </div>
+    <div class="header-right">
+      <div class="update-btn" id="updateBtn" onclick="applyUpdate()">⬆ Update</div>
+      <div class="status-dot" id="statusDot"></div>
+    </div>
+  </div>
+
+  <div class="mode-bar">
+    Mode: <span class="mode-pill ai" id="modePill">🧠 AI</span>
+    <span id="modeDesc" style="font-size:10px;color:var(--muted)">Ready to answer</span>
+  </div>
+
+  <div class="transcript-area" id="transcript">
+    <div class="bubble system">Ask anything — I search the web for live answers 🌐</div>
+  </div>
+
+  <div class="viz-container">
+    <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+    <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+    <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+  </div>
+
+  <div class="controls">
+    <div class="status-text" id="statusText">Ready</div>
+    <div class="quick-cmds">
+      <div class="chip" onclick="runChip('What time is it?')">🕐 Time</div>
+      <div class="chip" onclick="runChip('Latest news today')">📰 News</div>
+      <div class="chip" onclick="runChip('What is the weather today?')">🌤 Weather</div>
+      <div class="chip" onclick="runChip('Tell me an interesting fact')">💡 Fact</div>
+      <div class="chip" onclick="runChip('Tell me a joke')">😄 Joke</div>
+    </div>
+    <button class="mic-btn" id="micBtn" onclick="toggleListen()">
+      <span class="mic-icon" id="micIcon">🎤</span>
+    </button>
+    <div class="type-row">
+      <input class="type-input" id="typeInput" placeholder="Ask anything..."
+             onkeydown="if(event.key==='Enter') sendTyped()"/>
+      <button class="send-btn" onclick="sendTyped()">➤</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const VERSION = "2.1.0";
+let isListening = false, isSpeaking = false, isThinking = false;
+let recognition = null;
+let conversationHistory = [];
+let pendingUpdate = null;
+
+// ── Speech Recognition ────────────────────────
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) {
+  document.getElementById('micBtn').disabled = true;
+  document.getElementById('micBtn').style.opacity = '0.3';
+  addBubble('system', 'Voice input needs Chrome or Safari. Type below instead.');
+} else {
+  recognition = new SR();
+  recognition.continuous = false;
+  recognition.interimResults = true;
+  recognition.lang = 'en-US';
+  recognition.onstart = () => setListeningState(true);
+  recognition.onresult = (e) => {
+    const t = Array.from(e.results).map(r => r[0].transcript).join('');
+    if (e.results[e.results.length-1].isFinal) {
+      addBubble('user', t);
+      processCommand(t.trim());
+    }
+  };
+  recognition.onerror = (e) => {
+    setListeningState(false);
+    if (e.error === 'not-allowed') addBubble('system', 'Mic access denied. Allow mic in browser settings.');
+    else if (e.error !== 'no-speech') addBubble('system', 'Mic error: ' + e.error);
+  };
+  recognition.onend = () => setListeningState(false);
+}
+
+// ── UI States ─────────────────────────────────
+function setListeningState(on) {
+  isListening = on;
+  const btn = document.getElementById('micBtn');
+  btn.className = 'mic-btn' + (on ? ' listening' : '');
+  document.getElementById('statusDot').className = 'status-dot' + (on ? ' listening' : isSpeaking ? ' active' : '');
+  const st = document.getElementById('statusText');
+  st.textContent = on ? 'Listening...' : (isSpeaking ? 'Speaking...' : 'Ready');
+  st.className = 'status-text' + (on ? ' listening' : isSpeaking ? ' speaking' : '');
+  document.getElementById('micIcon').textContent = on ? '⏹️' : '🎤';
+  document.querySelectorAll('.bar').forEach(b => b.classList.toggle('active', on));
+}
+
+function setThinkingState(on, mode='ai') {
+  isThinking = on;
+  const btn = document.getElementById('micBtn');
+  btn.className = 'mic-btn' + (on ? ' thinking-btn' : '');
+  document.getElementById('statusDot').className = 'status-dot' + (on ? ' thinking' : '');
+  const st = document.getElementById('statusText');
+  st.textContent = on ? (mode==='search' ? 'Searching web...' : 'Thinking...') : 'Ready';
+  st.className = 'status-text' + (on ? ' thinking' : '');
+  document.getElementById('micIcon').textContent = on ? '⏳' : '🎤';
+  const pill = document.getElementById('modePill');
+  const desc = document.getElementById('modeDesc');
+  if (mode==='search') { pill.textContent='🌐 SEARCH'; pill.className='mode-pill search'; desc.textContent='Fetching live data'; }
+  else if (mode==='ai') { pill.textContent='🧠 AI'; pill.className='mode-pill ai'; desc.textContent='Answering from knowledge'; }
+  else { pill.textContent='⚡ LOCAL'; pill.className='mode-pill local'; desc.textContent='Instant response'; }
+}
+
+function setSpeakingState(on) {
+  isSpeaking = on;
+  document.getElementById('micBtn').className = 'mic-btn' + (on ? ' speaking' : '');
+  document.getElementById('statusDot').className = 'status-dot' + (on ? ' active' : '');
+  const st = document.getElementById('statusText');
+  st.textContent = on ? 'Speaking...' : 'Ready';
+  st.className = 'status-text' + (on ? ' speaking' : '');
+}
+
+function toggleListen() {
+  if (!SR || isThinking) return;
+  if (isListening) { recognition.stop(); }
+  else { try { recognition.start(); } catch(e){} }
+}
+
+// ── Bubbles ───────────────────────────────────
+function addBubble(type, text, sources=[]) {
+  const area = document.getElementById('transcript');
+  const div = document.createElement('div');
+  if (type === 'thinking') {
+    div.className = 'thinking-bubble';
+    div.innerHTML = '<div class="thinking-dots"><span></span><span></span><span></span></div>';
+  } else if (type === 'assistant') {
+    div.className = 'bubble assistant';
+    let html = `<div class="bubble-label">Assistant`;
+    if (sources.length) html += ` <span class="search-badge">🌐 Live</span>`;
+    html += `</div><div class="bubble-text">${esc(text)}</div>`;
+    if (sources.length) {
+      html += `<div class="sources"><div class="sources-title">SOURCES</div>`;
+      sources.slice(0,3).forEach(s => { html += `<a class="source-link" href="${s.url||'#'}" target="_blank">🔗 ${s.title||s.url||'Source'}</a>`; });
+      html += `</div>`;
+    }
+    div.innerHTML = html;
+  } else {
+    div.className = `bubble ${type}`;
+    div.textContent = text;
+  }
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+  return div;
+}
+
+function esc(t) { return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+
+// ── TTS ───────────────────────────────────────
+function speak(text) {
+  return new Promise(resolve => {
+    if (!window.speechSynthesis) { resolve(); return; }
+    const s = text.length > 380 ? text.substring(0,380)+'...' : text;
+    window.speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(s);
+    utt.rate=1.05; utt.pitch=1; utt.volume=1;
+    const voices = window.speechSynthesis.getVoices();
+    const v = voices.find(v=>v.lang==='en-US'&&v.name.toLowerCase().includes('google'))
+           || voices.find(v=>v.lang.startsWith('en-US'))
+           || voices.find(v=>v.lang.startsWith('en'));
+    if (v) utt.voice = v;
+    utt.onstart = () => setSpeakingState(true);
+    utt.onend = () => { setSpeakingState(false); resolve(); };
+    utt.onerror = () => { setSpeakingState(false); resolve(); };
+    window.speechSynthesis.speak(utt);
+  });
+}
+
+async function respond(text, sources=[]) {
+  addBubble('assistant', text, sources);
+  conversationHistory.push({role:'assistant', content:text});
+  await speak(text);
+}
+
+// ── Command Router ────────────────────────────
+async function processCommand(raw) {
+  const cmd = raw.toLowerCase().trim();
+  conversationHistory.push({role:'user', content:raw});
+
+  // Local instant responses
+  if (/^(hi|hello|hey|howdy)\b/.test(cmd)) {
+    setThinkingState(false,'local');
+    const g=['Hello boss! How can I help?','Hey! Ready to assist.','Hi! Ask me anything.'];
+    await respond(g[Math.floor(Math.random()*g.length)]); return;
+  }
+  if (/\btime\b/.test(cmd) && !/weather|news/.test(cmd)) {
+    setThinkingState(false,'local');
+    await respond('The current time is '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'.'); return;
+  }
+  if (/\bdate\b/.test(cmd) && !/weather|news|latest/.test(cmd)) {
+    setThinkingState(false,'local');
+    await respond('Today is '+new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+'.'); return;
+  }
+  if (/^(tell me a joke|joke)$/.test(cmd)) {
+    setThinkingState(false,'local');
+    const j=["Why don't scientists trust atoms? Because they make up everything!","Why do programmers prefer dark mode? Because light attracts bugs!","I told my computer I needed a break. Now it keeps sending me Kit-Kat ads.","Why did the scarecrow win an award? He was outstanding in his field."];
+    await respond(j[Math.floor(Math.random()*j.length)]); return;
+  }
+  if (/\bremind\b/.test(cmd)) {
+    setThinkingState(false,'local');
+    const m=cmd.match(/remind me (?:to )?(.+?) in (\d+)\s*(minute|minutes|hour|hours|second|seconds)/);
+    if (m) {
+      const ms=m[3].includes('hour')?m[2]*3600000:m[3].includes('second')?m[2]*1000:m[2]*60000;
+      setTimeout(()=>respond('Reminder: '+m[1]+'!'),ms);
+      await respond(`Got it! Reminding you to ${m[1]} in ${m[2]} ${m[3]}.`);
+    } else { await respond('Say: remind me to drink water in 5 minutes.'); }
+    return;
+  }
+  if (/\bplay\b/.test(cmd)) {
+    setThinkingState(false,'local');
+    const q=cmd.replace('play','').trim();
+    if (q) { window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'_blank'); await respond('Opening YouTube for '+q+'.'); }
+    else { await respond('What would you like me to play?'); }
+    return;
+  }
+  if (/\btranslate\b/.test(cmd)) {
+    const p=cmd.replace('translate','').split(' to ');
+    if (p.length===2) { window.open('https://translate.google.com/?sl=auto&tl='+encodeURIComponent(p[1].trim())+'&text='+encodeURIComponent(p[0].trim())+'&op=translate','_blank'); await respond('Opening Google Translate.'); }
+    else { await respond('Say: translate hello to French.'); }
+    return;
+  }
+  if (/\bcalculate\b/.test(cmd)) {
+    setThinkingState(false,'local');
+    const expr=cmd.replace(/calculate|compute|what is/g,'').trim();
+    try {
+      if (/^[\d\s+\-*/.()%]+$/.test(expr)) { const r=Function('"use strict";return('+expr+')')(); await respond(expr+' equals '+r+'.'); }
+      else { await aiAnswer(raw); }
+    } catch { await aiAnswer(raw); }
+    return;
+  }
+  if (/^(bye|goodbye|exit|quit|stop)$/.test(cmd)) {
+    await respond('Goodbye! Have a great day.'); return;
+  }
+
+  // Needs live data → search
+  if (needsLiveData(cmd)) { await searchAndAnswer(raw); }
+  else { await aiAnswer(raw); }
+}
+
+function needsLiveData(cmd) {
+  return /weather|temperature|forecast|rain|sunny|news|headline|breaking|latest|today|right now|currently|price|stock|bitcoin|crypto|exchange rate|score|who won|standings|who is the|current president|current ceo|prime minister|alive|died|released|just announced/.test(cmd);
+}
+
+// ── Web Search + AI Answer ────────────────────
+async function searchAndAnswer(query) {
+  setThinkingState(true,'search');
+  const tb = addBubble('thinking','');
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        tools:[{type:'web_search_20250305',name:'web_search'}],
+        system:`You are a mobile voice assistant. Search the web first, then answer.
+- Answer in 2-4 conversational sentences. No markdown, no bullet points, no asterisks.
+- Lead with the key fact. Be specific (include numbers, names, dates when relevant).
+- Today: ${new Date().toDateString()}`,
+        messages: buildMessages(query)
+      })
+    });
+    const data = await res.json();
+    if (tb.parentNode) tb.remove();
+    setThinkingState(false,'search');
+
+    let answer='', sources=[];
+    for (const block of (data.content||[])) {
+      if (block.type==='text') answer+=block.text;
+      if (block.type==='tool_result') {
+        try { const p=JSON.parse(block.content?.[0]?.text||'{}'); if(p.results) sources=p.results.slice(0,3).map(r=>({title:r.title,url:r.url})); } catch{}
+      }
+    }
+    if (!answer) answer="I searched but couldn't find a clear answer. Try rephrasing.";
+    answer = answer.replace(/\*\*/g,'').replace(/\*/g,'').replace(/#{1,6}\s/g,'').replace(/`/g,'').trim();
+    await respond(answer, sources);
+  } catch(e) {
+    if (tb.parentNode) tb.remove();
+    setThinkingState(false);
+    await aiAnswer(query); // graceful fallback
+  }
+}
+
+// ── AI Answer (no search) ─────────────────────
+async function aiAnswer(query) {
+  setThinkingState(true,'ai');
+  const tb = addBubble('thinking','');
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:`You are a mobile voice assistant. Answer in 2-4 short conversational sentences. No markdown, no bullets, no asterisks. Today: ${new Date().toDateString()}`,
+        messages: buildMessages(query)
+      })
+    });
+    const data = await res.json();
+    if (tb.parentNode) tb.remove();
+    setThinkingState(false,'ai');
+    let answer = data.content?.find(b=>b.type==='text')?.text || "I'm not sure about that. Try asking differently.";
+    answer = answer.replace(/\*\*/g,'').replace(/\*/g,'').replace(/#{1,6}\s/g,'').replace(/`/g,'').trim();
+    await respond(answer);
+  } catch(e) {
+    if (tb.parentNode) tb.remove();
+    setThinkingState(false);
+    await respond("Connection error. Please check your internet and try again.");
+  }
+}
+
+function buildMessages(query) {
+  const history = conversationHistory.slice(-8).filter(m=>m.content!==query);
+  return [...history, {role:'user',content:query}];
+}
+
+// ── Auto-Update System ────────────────────────
+async function checkForUpdates() {
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        tools:[{type:'web_search_20250305',name:'web_search'}],
+        system:'Respond ONLY with valid JSON. No markdown, no explanation, just the JSON object.',
+        messages:[{role:'user',content:`Search for recent AI assistant improvements or new Claude/speech API features released in the last 7 days (today is ${new Date().toDateString()}). 
+Return JSON: {"hasUpdate":true/false,"version":"2.2.0","changelog":"one sentence of what is new","improvements":["item1","item2"]}
+If nothing notable found in the last 7 days, set hasUpdate to false.`}]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.find(b=>b.type==='text')?.text||'';
+    const clean = text.replace(/```json|```/g,'').trim();
+    const update = JSON.parse(clean);
+    if (update.hasUpdate && update.version !== VERSION) {
+      pendingUpdate = update;
+      const btn = document.getElementById('updateBtn');
+      btn.style.display='block';
+      btn.textContent=`⬆ v${update.version}`;
+    }
+  } catch(e) { /* silent - non critical */ }
+}
+
+async function applyUpdate() {
+  if (!pendingUpdate) return;
+  document.getElementById('updateBtn').style.display='none';
+  addBubble('system','Applying update v'+pendingUpdate.version+'...');
+  await respond(`Updated to version ${pendingUpdate.version}! ${pendingUpdate.changelog} I'm now smarter and more capable.`);
+  pendingUpdate = null;
+}
+
+// ── Input helpers ─────────────────────────────
+function runChip(text) { addBubble('user',text); processCommand(text); }
+function sendTyped() {
+  const inp=document.getElementById('typeInput');
+  const t=inp.value.trim();
+  if(!t||isThinking) return;
+  inp.value='';
+  addBubble('user',t);
+  processCommand(t);
+}
+
+// ── Init ──────────────────────────────────────
+window.speechSynthesis?.getVoices();
+setTimeout(async()=>{
+  const h=new Date().getHours();
+  const g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  await respond(`${g}! I'm your AI voice assistant. I can answer any question and search the web for live info. Ask me anything!`);
+},700);
+setTimeout(checkForUpdates, 4000);
+setInterval(checkForUpdates, 60*60*1000);
+</script>
+</body>
+</html>

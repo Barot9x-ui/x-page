@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Our Services</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(-45deg, #13547a, #80d0c7, #ffa751, #ffe259);
+      background-size: 400% 400%;
+      animation: gradient 15s ease infinite;
+      min-height: 100vh;
+      padding-left: 250px;
+      padding-top: 20px;
+    }
+
+    @keyframes gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .sidebar {
+      position: fixed;
+      width: 250px;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(10px);
+      padding-top: 30px;
+      box-shadow: 2px 0 20px rgba(0, 0, 0, 0.4);
+      z-index: 100;
+      animation: slideInLeft 0.5s ease;
+    }
+
+    @keyframes slideInLeft {
+      from {
+        transform: translateX(-100%);
+      }
+      to {
+        transform: translateX(0);
+      }
+    }
+
+    .sidebar-logo {
+      text-align: center;
+      color: white;
+      font-size: 20px;
+      font-weight: 700;
+      padding: 0 20px 30px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+      margin-bottom: 20px;
+    }
+
+    .sidebar a {
+      display: block;
+      color: #ddd;
+      padding: 15px 20px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      border-left: 4px solid transparent;
+      font-weight: 500;
+      font-size: 15px;
+    }
+
+    .sidebar a:hover,
+    .sidebar a.active {
+      background-color: rgba(255, 255, 255, 0.1);
+      border-left-color: #ffa751;
+      color: #ffa751;
+    }
+
+    .content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-right: 30px;
+      padding-bottom: 50px;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 40px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .header h1 {
+      font-size: 36px;
+      color: #13547a;
+      margin-bottom: 10px;
+    }
+
+    .header p {
+      color: #666;
+      font-size: 16px;
+    }
+
+    .search-filter {
+      margin-bottom: 30px;
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 250px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 40px 12px 15px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: #ffa751;
+      box-shadow: 0 0 0 3px rgba(255, 167, 81, 0.1);
+    }
+
+    .filter-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 10px 20px;
+      border: 2px solid #ddd;
+      background: white;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: #ffa751;
+      color: white;
+      border-color: #ffa751;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 25px;
+      margin-top: 30px;
+    }
+
+    .service-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      animation: cardSlideIn 0.6s ease-out;
+      animation-fill-mode: both;
+      cursor: pointer;
+    }
+
+    .service-card:nth-child(1) { animation-delay: 0.1s; }
+    .service-card:nth-child(2) { animation-delay: 0.2s; }
+    .service-card:nth-child(3) { animation-delay: 0.3s; }
+    .service-card:nth-child(4) { animation-delay: 0.4s; }
+    .service-card:nth-child(5) { animation-delay: 0.5s; }
+    .service-card:nth-child(6) { animation-delay: 0.6s; }
+
+    @keyframes cardSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .service-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+    }
+
+    .service-icon {
+      font-size: 48px;
+      margin-bottom: 15px;
+      display: inline-block;
+      animation: bounce 0.6s ease-out;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .service-card h2 {
+      color: #13547a;
+      font-size: 22px;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .service-card p {
+      color: #666;
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+
+    .service-price {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffa751;
+      margin-bottom: 15px;
+    }
+
+    .features-list {
+      background: #f5f5f5;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+
+    .feature {
+      font-size: 13px;
+      color: #555;
+      padding: 5px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feature::before {
+      content: "✓";
+      color: #4facfe;
+      font-weight: bold;
+    }
+
+    .cta-button {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #ffa751, #ffe259);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 14px;
+    }
+
+    .cta-button:hover {
+      transform: scale(1.02);
+      box-shadow: 0 5px 15px rgba(255, 167, 81, 0.3);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 50px;
+      font-size: 18px;
+      color: #666;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 40px;
+      height: 40px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #ffa751;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .empty-state h2 {
+      color: #666;
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+
+    .empty-state p {
+      color: #999;
+      font-size: 16px;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding-left: 0;
+      }
+
+      .sidebar {
+        width: 200px;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .content {
+        padding-right: 20px;
+      }
+
+      .header h1 {
+        font-size: 28px;
+      }
+
+      .services-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .search-filter {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="sidebar-logo">🚀 Platform</div>
+    <a href="login.html">🏠 Home</a>
+    <a href="services.html" class="active">📋 Services</a>
+    <a href="/dashboard.html">📊 Dashboard</a>
+    <a href="#">👥 Clients</a>
+    <a href="#">📞 Contact</a>
+  </div>
+
+  <div class="content">
+    <div class="header">
+      <h1>Our Services</h1>
+      <p>Explore our comprehensive range of solutions designed to elevate your business</p>
+    </div>
+
+    <div class="search-filter">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search services...">
+      </div>
+      <div class="filter-buttons">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="development">Development</button>
+        <button class="filter-btn" data-filter="data">Analytics</button>
+        <button class="filter-btn" data-filter="security">Security</button>
+      </div>
+    </div>
+
+    <div class="services-grid" id="servicesContainer">
+      <div class="loading">
+        <div class="spinner"></div>
+        <p style="margin-top: 15px;">Loading services...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allServices = [];
+
+    async function loadServices() {
+      try {
+        const response = await fetch("/api/services");
+        const data = await response.json();
+        allServices = data.services || [];
+        renderServices(allServices);
+      } catch (err) {
+        console.error("Error loading services:", err);
+        document.getElementById("servicesContainer").innerHTML = `
+          <div class="empty-state">
+            <h2>⚠️ Unable to Load Services</h2>
+            <p>Please try again later or contact support.</p>
+          </div>
+        `;
+      }
+    }
+
+    function renderServices(services) {
+      const container = document.getElementById("servicesContainer");
+      
+      if (services.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <h2>No services found</h2>
+            <p>Try adjusting your search or filters</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = services.map(service => `
+        <div class="service-card">
+          <div class="service-icon">${service.icon}</div>
+          <h2>${service.name}</h2>
+          <p>${service.description}</p>
+          <div class="service-price">${service.price}</div>
+          <div class="features-list">
+            ${(service.features || []).map(f => `<div class="feature">${f}</div>`).join('')}
+          </div>
+          <button class="cta-button">Learn More</button>
+        </div>
+      `).join('');
+    }
+
+    // Search functionality
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      const query = e.target.value.toLowerCase();
+      const filtered = allServices.filter(s => 
+        s.name.toLowerCase().includes(query) || 
+        s.description.toLowerCase().includes(query)
+      );
+      renderServices(filtered);
+    });
+
+    // Filter functionality
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        
+        const filter = btn.dataset.filter;
+        let filtered = allServices;
+        
+        if (filter !== "all") {
+          filtered = allServices.filter(s => 
+            s.name.toLowerCase().includes(filter)
+          );
+        }
+        
+        renderServices(filtered);
+      });
+    });
+
+    // Load services on page load
+    loadServices();
+  </script>
+</body>
+</html>
